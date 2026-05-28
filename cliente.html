@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cliente WebSocket</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #chat { 
+            height: 250px; 
+            width: 350px; 
+            border: 2px solid #333; 
+            overflow-y: scroll; 
+            margin-bottom: 10px; 
+            padding: 10px; 
+            background-color: #f9f9f9;
+        }
+        p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h2>Chat</h2>
+    
+    <div id="chat"></div>
+    
+    <input type="text" id="mensajeInput" placeholder="Escribe un mensaje aquí...">
+    <button onclick="enviarMensaje()">Enviar Mensaje</button>
+
+    <script>
+        const socket = new WebSocket('ws://localhost:8765');
+        const chatDiv = document.getElementById('chat');
+
+        socket.onopen = function(event) {
+            chatDiv.innerHTML += "<p style='color: green;'><em>🟢 Conectado al chat grupal</em></p>";
+        };
+
+        socket.onmessage = function(event) {
+            // Ahora TODO lo que pinta el chat viene directamente del servidor
+            chatDiv.innerHTML += "<p>" + event.data + "</p>";
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        };
+
+        socket.onclose = function(event) {
+            chatDiv.innerHTML += "<p style='color: red;'><em>🔴 Desconectado del chat</em></p>";
+        };
+
+        function enviarMensaje() {
+            const input = document.getElementById('mensajeInput');
+            const mensaje = input.value;
+            
+            if(mensaje !== "") {
+                // Ya no dibujamos el mensaje aquí. Solo lo enviamos al servidor.
+                // El servidor se encargará de reenviárnoslo por el evento onmessage.
+                socket.send(mensaje);
+                input.value = ''; // Limpiamos la caja
+            }
+        }
+    </script>
+</body>
+</html>
